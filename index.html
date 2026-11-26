@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>BPJS Kesehatan - Laporan Bulanan</title>
+<title>BPJS - Laporan Bulanan</title>
 <style>
   :root { --hijau:#0f6b4f; --hijau2:#e7f3ee; --garis:#d9dee3; --teks:#1c2530; --abu:#5d6875; --merah:#b3261e; --merah2:#fdecea; --kuning2:#fff6d6; --kuning:#7a5b00; --biru2:#eaf2fb; }
   * { box-sizing: border-box; }
@@ -46,7 +46,7 @@
 </style>
 </head>
 <body>
-<header><h1>BPJS Kesehatan &mdash; Laporan Bulanan</h1><p>PT.SKN dan PT.RBN &middot; data tiap PT terpisah</p></header>
+<header><h1>BPJS &mdash; Laporan Bulanan</h1><p>PT.SKN dan PT.RBN &middot; data tiap PT terpisah</p></header>
 <main>
 
 <section class="kartu" id="kMasuk">
@@ -58,7 +58,8 @@
 
 <div id="isi" class="sembunyi">
 <section class="kartu">
-  <h2><span class="langkah">1</span>Pilih PT dan bulan</h2>
+  <h2><span class="langkah">1</span>Pilih jenis, PT, dan bulan</h2>
+  <div class="pilihpt" id="pilihjenis" style="margin-bottom:10px"><button type="button" data-jenis="KES" class="aktif">BPJS Kesehatan</button><button type="button" data-jenis="TK">BPJS Ketenagakerjaan</button></div>
   <div class="pilihpt" id="pilihpt"></div>
   <div class="baris">
     <div><label for="bulan">Bulan laporan</label><select id="bulan"></select></div>
@@ -70,10 +71,10 @@
 
 <section class="kartu">
   <h2><span class="langkah">2</span>Unggah file RINCIAN IURAN</h2>
-  <p class="kecil">File .xlsx dari BPJS Kesehatan untuk PT dan bulan yang dipilih. File dibaca di komputer ini saja; yang dikirim hanya daftar nama dan premi.</p>
+  <p class="kecil" id="ketUnggah"></p>
   <input type="file" id="berkas" accept=".xlsx">
-  <label for="sandi">Password file (kalau terkunci)</label>
-  <input type="password" id="sandi" autocomplete="off">
+  <div id="kotakSandi"><label for="sandi">Password file (kalau terkunci)</label>
+  <input type="password" id="sandi" autocomplete="off"></div>
   <div class="tombol"><button id="bCek">Cek &amp; Pratinjau</button><span id="sCek" class="kecil"></span></div>
 </section>
 
@@ -98,12 +99,13 @@
 </main>
 
 <script src="baca-iuran.js"></script>
+<script src="baca-tk.js"></script>
 <script>
 // ====== SETELAN: alamat web app Apps Script (diisi saat pemasangan) ======
 var API_URL = 'https://script.google.com/macros/s/AKfycbzZLUzXioIXq1YmJa8NK2TOwO9UAuR-0gFRWNdb9vJHKfozctXEyCod_ogT58y4i4yh/exec';
 
 var BULAN = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
-var S = { pin:'', pt:'', info:null, iuran:null, hasil:null };
+var S = { pin:'', pt:'', jenis:'KES', info:null, iuran:null, hasil:null };
 function $(id) { return document.getElementById(id); }
 function aman(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 function rp(x) { return 'Rp ' + Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -135,6 +137,16 @@ async function masuk() {
     tampilRiwayat(); sibuk($('bMasuk'), $('sMasuk'), '');
   } catch (e) { $('bMasuk').disabled = false; $('sMasuk').textContent = e.message; }
 }
+function pilihJenis(j) {
+  S.jenis = j; S.hasil = null; S.iuran = null; $('kHasil').classList.add('sembunyi'); $('berkas').value = '';
+  Array.prototype.forEach.call($('pilihjenis').children, function (b) { b.classList.toggle('aktif', b.getAttribute('data-jenis') === j); });
+  $('berkas').accept = j === 'TK' ? '.pdf' : '.xlsx';
+  $('kotakSandi').classList.toggle('sembunyi', j === 'TK');
+  $('ketUnggah').textContent = j === 'TK'
+    ? 'File PDF "RINCIAN IURAN TENAGA KERJA" dari SIPP BPJS Ketenagakerjaan untuk PT dan bulan yang dipilih. File dibaca di komputer ini saja; yang dikirim hanya daftar NIK, nama, upah, dan iuran.'
+    : 'File .xlsx dari BPJS Kesehatan untuk PT dan bulan yang dipilih. File dibaca di komputer ini saja; yang dikirim hanya daftar nama dan premi.';
+  ketBerkas();
+}
 function pilihPt(pt) {
   S.pt = pt; S.hasil = null; $('kHasil').classList.add('sembunyi');
   Array.prototype.forEach.call($('pilihpt').children, function (b) { b.classList.toggle('aktif', b.getAttribute('data-pt') === pt); });
@@ -143,8 +155,9 @@ function pilihPt(pt) {
 function ketBerkas() {
   var p = (S.info ? S.info.pt : []).filter(function (x) { return x.kode === S.pt; })[0];
   if (!p) { $('ketBerkas').textContent = ''; return; }
-  var b = +$('bulan').value;
-  $('ketBerkas').textContent = 'File laporan: ' + p.berkas + '. Sheet ' + BULAN[b] + (p.bulanAda[b] ? ' SUDAH ADA (akan diganti kalau dibuat ulang).' : ' belum ada.');
+  var b = +$('bulan').value, d = S.jenis === 'TK' ? p.tk : p;
+  if (!d) { $('ketBerkas').textContent = 'Laporan BPJS Ketenagakerjaan untuk PT ini belum dipasang.'; return; }
+  $('ketBerkas').textContent = 'File laporan: ' + d.berkas + '. Sheet ' + BULAN[b] + (d.bulanAda[b] ? ' SUDAH ADA (akan diganti kalau dibuat ulang).' : ' belum ada.');
 }
 function tampilRiwayat() {
   var a = (S.info && S.info.riwayat) || [];
@@ -153,14 +166,18 @@ function tampilRiwayat() {
 }
 
 // ---------- cek & pratinjau ----------
-function masukan() { return { pt: S.pt, bulan: +$('bulan').value, tahun: +$('tahun').value, oleh: $('oleh').value.trim(), iuran: S.iuran }; }
+function masukan() { var q = { jenis: S.jenis, pt: S.pt, bulan: +$('bulan').value, tahun: +$('tahun').value, oleh: $('oleh').value.trim() }; q[S.jenis === 'TK' ? 'tagihan' : 'iuran'] = S.iuran; return q; }
 async function cek() {
   $('kHasil').classList.add('sembunyi'); S.hasil = null;
   if (!S.pt) { $('sCek').textContent = 'Pilih PT dulu.'; return; }
   var f = $('berkas').files[0]; if (!f) { $('sCek').textContent = 'Pilih file iuran dulu.'; return; }
+  var pdf = /[.]pdf$/i.test(f.name);
+  if (S.jenis === 'TK' && !pdf) { $('sCek').textContent = 'Untuk BPJS Ketenagakerjaan, unggah file PDF.'; return; }
+  if (S.jenis !== 'TK' && pdf) { $('sCek').textContent = 'Untuk BPJS Kesehatan, unggah file Excel (.xlsx).'; return; }
   sibuk($('bCek'), $('sCek'), 'Membuka file...');
   try {
-    S.iuran = await BacaIuran.baca(await f.arrayBuffer(), $('sandi').value, function (p) { $('sCek').textContent = 'Membuka kunci file... ' + p + '%'; });
+    if (S.jenis === 'TK') S.iuran = await BacaTK.baca(await f.arrayBuffer());
+    else S.iuran = await BacaIuran.baca(await f.arrayBuffer(), $('sandi').value, function (p) { $('sCek').textContent = 'Membuka kunci file... ' + p + '%'; });
     $('sCek').textContent = 'Menghitung...';
     var q = masukan(); q.aksi = 'pratinjau';
     S.hasil = await panggil(q); tampil(S.hasil);
@@ -169,9 +186,9 @@ async function cek() {
 }
 function kotak(kelas, judul, daftar) { return daftar.length ? '<div class="pesan ' + kelas + '"><b>' + judul + '</b><ul>' + daftar.map(function (x) { return '<li>' + aman(x) + '</li>'; }).join('') + '</ul></div>' : ''; }
 function tampil(h) {
-  $('kHasil').classList.remove('sembunyi'); $('jHasil').textContent = '— PT.' + h.pt + ' ' + h.judulBulan;
+  $('kHasil').classList.remove('sembunyi'); $('jHasil').textContent = '— ' + (h.jenis === 'TK' ? 'Ketenagakerjaan' : 'Kesehatan') + ' PT.' + h.pt + ' ' + h.judulBulan;
   $('ringkas').innerHTML = '<div class="angka"><div><small>Karyawan terdaftar</small><b>' + h.baris.length + ' orang</b></div><div><small>Tanggungan perusahaan</small><b>' + rp2(h.rekap.perusahaan) + '</b></div>' +
-    '<div><small>Tanggungan karyawan</small><b>' + rp2(h.rekap.karyawan) + '</b></div><div><small>Total BPJS Kesehatan</small><b>' + rp2(h.rekap.total) + '</b></div><div><small>Tagihan di file iuran</small><b>' + rp(h.rekap.tagihanIuran) + '</b></div></div>';
+    '<div><small>Tanggungan karyawan</small><b>' + rp2(h.rekap.karyawan) + '</b></div><div><small>Total BPJS</small><b>' + rp2(h.rekap.total) + '</b></div><div><small>Tagihan resmi di file</small><b>' + rp(h.rekap.tagihanIuran) + '</b></div></div>';
   var p = '';
   if (h.pesan) p += '<div class="pesan ' + (h.ditulis ? 'beres' : 'awas') + '"><b>' + aman(h.pesan) + '</b></div>';
   if (!h.galat.length) p += '<div class="pesan beres"><b>Hitungan tiap karyawan sama dengan tagihan iuran.</b> Selisih total karena pembulatan: ' + rp2(Math.abs(h.rekap.selisih)) + '.</div>';
@@ -204,7 +221,7 @@ async function unduh() {
   if (!S.pt) return;
   sibuk($('bUnduh'), $('sBuat'), 'Menyiapkan file Excel...');
   try {
-    var r = await panggil({ aksi: 'unduh', pt: S.pt }), bin = atob(r.isi), u = new Uint8Array(bin.length);
+    var r = await panggil({ aksi: 'unduh', pt: S.pt, jenis: S.jenis }), bin = atob(r.isi), u = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = r.nama;
     document.body.appendChild(a); a.click(); a.remove();
@@ -212,6 +229,7 @@ async function unduh() {
   } catch (e) { $('bUnduh').disabled = false; $('sBuat').textContent = e.message; }
 }
 $('bMasuk').onclick = masuk; $('pin').onkeydown = function (e) { if (e.key === 'Enter') masuk(); };
+Array.prototype.forEach.call($('pilihjenis').children, function (b) { b.onclick = function () { pilihJenis(b.getAttribute('data-jenis')); }; }); pilihJenis('KES');
 $('bCek').onclick = cek; $('bBuat').onclick = buat; $('bUnduh').onclick = unduh;
 $('bulan').onchange = function () { ketBerkas(); $('kHasil').classList.add('sembunyi'); }; $('tahun').onchange = $('bulan').onchange;
 </script>
