@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BPJS Kesehatan - Laporan Bulanan</title>
+<style>
+  :root { --hijau:#0f6b4f; --hijau2:#e7f3ee; --garis:#d9dee3; --teks:#1c2530; --abu:#5d6875; --merah:#b3261e; --merah2:#fdecea; --kuning2:#fff6d6; --kuning:#7a5b00; --biru2:#eaf2fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--teks); background:#f4f6f8; font-size:15px; line-height:1.45; }
+  header { background:var(--hijau); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:19px; font-weight:600; }
+  header p { margin:2px 0 0; font-size:13px; opacity:.85; }
+  main { max-width:980px; margin:0 auto; padding:18px 14px 60px; }
+  .kartu { background:#fff; border:1px solid var(--garis); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .kartu h2 { margin:0 0 10px; font-size:16px; }
+  .langkah { display:inline-block; width:24px; height:24px; line-height:24px; text-align:center; border-radius:50%; background:var(--hijau); color:#fff; font-size:13px; margin-right:8px; }
+  label { display:block; font-size:13px; color:var(--abu); margin:10px 0 4px; }
+  input[type=text], input[type=password], input[type=number], select { width:100%; padding:9px 10px; border:1px solid #b9c1ca; border-radius:7px; font-size:15px; font-family:inherit; background:#fff; }
+  input[type=file] { width:100%; padding:8px; border:1px dashed #9aa5b1; border-radius:7px; background:#fafbfc; }
+  .baris { display:flex; gap:12px; flex-wrap:wrap; } .baris > div { flex:1 1 180px; }
+  button { font-family:inherit; font-size:15px; padding:10px 18px; border-radius:8px; border:1px solid var(--hijau); background:var(--hijau); color:#fff; cursor:pointer; }
+  button.kedua { background:#fff; color:var(--hijau); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .pilihpt { display:flex; gap:12px; } .pilihpt button { flex:1; padding:16px; font-size:17px; background:#fff; color:var(--teks); border:2px solid var(--garis); }
+  .pilihpt button.aktif { border-color:var(--hijau); background:var(--hijau2); color:var(--hijau); font-weight:600; }
+  .pesan { border-radius:8px; padding:10px 12px; margin:8px 0; font-size:14px; }
+  .pesan.galat { background:var(--merah2); color:var(--merah); border:1px solid #f3c1bc; }
+  .pesan.awas { background:var(--kuning2); color:var(--kuning); border:1px solid #ecd98a; }
+  .pesan.info { background:var(--biru2); color:#1d4f86; border:1px solid #c5daf1; }
+  .pesan.beres { background:var(--hijau2); color:var(--hijau); border:1px solid #b9dccd; }
+  .pesan ul { margin:6px 0 0; padding-left:20px; } .pesan li { margin:3px 0; }
+  .angka { display:flex; gap:10px; flex-wrap:wrap; margin:8px 0; }
+  .angka div { flex:1 1 150px; border:1px solid var(--garis); border-radius:8px; padding:10px 12px; background:#fafbfc; }
+  .angka small { display:block; color:var(--abu); font-size:12px; } .angka b { font-size:18px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th, td { border:1px solid var(--garis); padding:5px 7px; text-align:left; } th { background:#f0f3f6; position:sticky; top:0; }
+  td.n { text-align:right; white-space:nowrap; } tr.merah td:nth-child(2) { background:#ff8f87; } tr.baru td:nth-child(2) { background:#fff07a; } td.tang { background:#fff07a; }
+  .gulung { max-height:420px; overflow:auto; border:1px solid var(--garis); border-radius:8px; }
+  details { margin-top:10px; } summary { cursor:pointer; color:var(--hijau); font-weight:600; }
+  .dua { display:flex; gap:14px; flex-wrap:wrap; } .dua > div { flex:1 1 260px; }
+  .sembunyi { display:none !important; } .kecil { font-size:13px; color:var(--abu); }
+  .tombol { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  ol.daftar { margin:6px 0; padding-left:22px; } ol.daftar li { margin:2px 0; }
+  .cap { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; background:#ff8f87; }
+</style>
+</head>
+<body>
+<header><h1>BPJS Kesehatan &mdash; Laporan Bulanan</h1><p>PT.SKN dan PT.RBN &middot; data tiap PT terpisah</p></header>
+<main>
+
+<section class="kartu" id="kMasuk">
+  <h2>Masuk</h2>
+  <label for="pin">Kata sandi tim</label>
+  <input type="password" id="pin" autocomplete="off">
+  <div class="tombol"><button id="bMasuk">Masuk</button><span id="sMasuk" class="kecil"></span></div>
+</section>
+
+<div id="isi" class="sembunyi">
+<section class="kartu">
+  <h2><span class="langkah">1</span>Pilih PT dan bulan</h2>
+  <div class="pilihpt" id="pilihpt"></div>
+  <div class="baris">
+    <div><label for="bulan">Bulan laporan</label><select id="bulan"></select></div>
+    <div><label for="tahun">Tahun</label><input type="number" id="tahun" min="2024" max="2100"></div>
+    <div><label for="oleh">Dikerjakan oleh</label><input type="text" id="oleh" maxlength="30" placeholder="nama Anda"></div>
+  </div>
+  <p class="kecil" id="ketBerkas"></p>
+</section>
+
+<section class="kartu">
+  <h2><span class="langkah">2</span>Unggah file RINCIAN IURAN</h2>
+  <p class="kecil">File .xlsx dari BPJS Kesehatan untuk PT dan bulan yang dipilih. File dibaca di komputer ini saja; yang dikirim hanya daftar nama dan premi.</p>
+  <input type="file" id="berkas" accept=".xlsx">
+  <label for="sandi">Password file (kalau terkunci)</label>
+  <input type="password" id="sandi" autocomplete="off">
+  <div class="tombol"><button id="bCek">Cek &amp; Pratinjau</button><span id="sCek" class="kecil"></span></div>
+</section>
+
+<section class="kartu sembunyi" id="kHasil">
+  <h2><span class="langkah">3</span>Periksa hasil <span id="jHasil"></span></h2>
+  <div id="ringkas"></div>
+  <div id="pesan"></div>
+  <div class="dua" id="daftar"></div>
+  <details><summary>Lihat rincian per karyawan</summary><div class="gulung" id="rinci"></div></details>
+  <div class="tombol">
+    <button id="bBuat" disabled>Buat Laporan</button>
+    <button id="bUnduh" class="kedua">Unduh Excel laporan</button>
+    <span id="sBuat" class="kecil"></span>
+  </div>
+</section>
+
+<section class="kartu">
+  <h2>Riwayat pembuatan</h2>
+  <div id="riwayat" class="kecil">Belum ada.</div>
+</section>
+</div>
+</main>
+
+<script src="baca-iuran.js"></script>
+<script>
+// ====== SETELAN: alamat web app Apps Script (diisi saat pemasangan) ======
+var API_URL = 'https://script.google.com/macros/s/AKfycbzZLUzXioIXq1YmJa8NK2TOwO9UAuR-0gFRWNdb9vJHKfozctXEyCod_ogT58y4i4yh/exec';
+
+var BULAN = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+var S = { pin:'', pt:'', info:null, iuran:null, hasil:null };
+function $(id) { return document.getElementById(id); }
+function aman(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function rp(x) { return 'Rp ' + Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function rp2(x) { var s = (Math.round(x * 100) / 100).toFixed(2).split('.'); return 'Rp ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; }
+
+async function panggil(q) {
+  q.pin = S.pin;
+  if (window.BPJS_TIRUAN) return window.BPJS_TIRUAN(q);
+  if (!API_URL) throw new Error('Alamat server belum diisi (API_URL). Aplikasi belum selesai dipasang.');
+  var r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), redirect: 'follow' });
+  if (!r.ok) throw new Error('Server tidak menjawab (kode ' + r.status + '). Coba lagi.');
+  var j = await r.json();
+  if (!j.ok) throw new Error(j.pesan || 'Gagal.');
+  return j;
+}
+function sibuk(tombol, ket, teks) { tombol.disabled = !!teks; ket.textContent = teks || ''; }
+
+// ---------- masuk ----------
+async function masuk() {
+  S.pin = $('pin').value.trim(); if (!S.pin) return;
+  sibuk($('bMasuk'), $('sMasuk'), 'Memeriksa...');
+  try {
+    S.info = await panggil({ aksi: 'info' });
+    $('kMasuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi');
+    $('pilihpt').innerHTML = S.info.pt.map(function (p) { return '<button type="button" data-pt="' + aman(p.kode) + '">' + aman(p.nama) + '</button>'; }).join('');
+    Array.prototype.forEach.call($('pilihpt').children, function (b) { b.onclick = function () { pilihPt(b.getAttribute('data-pt')); }; });
+    var d = new Date(); $('tahun').value = d.getFullYear();
+    $('bulan').innerHTML = BULAN.map(function (b, i) { return '<option value="' + i + '">' + b + '</option>'; }).join(''); $('bulan').value = d.getMonth();
+    tampilRiwayat(); sibuk($('bMasuk'), $('sMasuk'), '');
+  } catch (e) { $('bMasuk').disabled = false; $('sMasuk').textContent = e.message; }
+}
+function pilihPt(pt) {
+  S.pt = pt; S.hasil = null; $('kHasil').classList.add('sembunyi');
+  Array.prototype.forEach.call($('pilihpt').children, function (b) { b.classList.toggle('aktif', b.getAttribute('data-pt') === pt); });
+  ketBerkas();
+}
+function ketBerkas() {
+  var p = (S.info ? S.info.pt : []).filter(function (x) { return x.kode === S.pt; })[0];
+  if (!p) { $('ketBerkas').textContent = ''; return; }
+  var b = +$('bulan').value;
+  $('ketBerkas').textContent = 'File laporan: ' + p.berkas + '. Sheet ' + BULAN[b] + (p.bulanAda[b] ? ' SUDAH ADA (akan diganti kalau dibuat ulang).' : ' belum ada.');
+}
+function tampilRiwayat() {
+  var a = (S.info && S.info.riwayat) || [];
+  $('riwayat').innerHTML = a.length ? '<table><tr><th>Waktu</th><th>PT</th><th>Bulan</th><th>Orang</th><th>Total</th><th>Oleh</th></tr>' + a.map(function (x) {
+    return '<tr><td>' + aman(x.waktu) + '</td><td>' + aman(x.pt) + '</td><td>' + aman(x.bulan) + '</td><td class="n">' + aman(x.orang) + '</td><td class="n">' + rp(x.total) + '</td><td>' + aman(x.oleh) + '</td></tr>'; }).join('') + '</table>' : 'Belum ada.';
+}
+
+// ---------- cek & pratinjau ----------
+function masukan() { return { pt: S.pt, bulan: +$('bulan').value, tahun: +$('tahun').value, oleh: $('oleh').value.trim(), iuran: S.iuran }; }
+async function cek() {
+  $('kHasil').classList.add('sembunyi'); S.hasil = null;
+  if (!S.pt) { $('sCek').textContent = 'Pilih PT dulu.'; return; }
+  var f = $('berkas').files[0]; if (!f) { $('sCek').textContent = 'Pilih file iuran dulu.'; return; }
+  sibuk($('bCek'), $('sCek'), 'Membuka file...');
+  try {
+    S.iuran = await BacaIuran.baca(await f.arrayBuffer(), $('sandi').value, function (p) { $('sCek').textContent = 'Membuka kunci file... ' + p + '%'; });
+    $('sCek').textContent = 'Menghitung...';
+    var q = masukan(); q.aksi = 'pratinjau';
+    S.hasil = await panggil(q); tampil(S.hasil);
+    sibuk($('bCek'), $('sCek'), '');
+  } catch (e) { $('bCek').disabled = false; $('sCek').textContent = e.message; }
+}
+function kotak(kelas, judul, daftar) { return daftar.length ? '<div class="pesan ' + kelas + '"><b>' + judul + '</b><ul>' + daftar.map(function (x) { return '<li>' + aman(x) + '</li>'; }).join('') + '</ul></div>' : ''; }
+function tampil(h) {
+  $('kHasil').classList.remove('sembunyi'); $('jHasil').textContent = '— PT.' + h.pt + ' ' + h.judulBulan;
+  $('ringkas').innerHTML = '<div class="angka"><div><small>Karyawan terdaftar</small><b>' + h.baris.length + ' orang</b></div><div><small>Tanggungan perusahaan</small><b>' + rp2(h.rekap.perusahaan) + '</b></div>' +
+    '<div><small>Tanggungan karyawan</small><b>' + rp2(h.rekap.karyawan) + '</b></div><div><small>Total BPJS Kesehatan</small><b>' + rp2(h.rekap.total) + '</b></div><div><small>Tagihan di file iuran</small><b>' + rp(h.rekap.tagihanIuran) + '</b></div></div>';
+  var p = '';
+  if (h.pesan) p += '<div class="pesan ' + (h.ditulis ? 'beres' : 'awas') + '"><b>' + aman(h.pesan) + '</b></div>';
+  if (!h.galat.length) p += '<div class="pesan beres"><b>Hitungan tiap karyawan sama dengan tagihan iuran.</b> Selisih total karena pembulatan: ' + rp2(Math.abs(h.rekap.selisih)) + '.</div>';
+  p += kotak('galat', 'Harus dibetulkan dulu (' + h.galat.length + ') — laporan belum bisa dibuat:', h.galat);
+  p += kotak('awas', 'Mohon dicek (' + h.peringatan.length + '):', h.peringatan) + kotak('info', 'Catatan:', h.info);
+  if (h.sudahAda && !h.ditulis) p += '<div class="pesan awas">Sheet ' + aman(h.namaBulan) + ' sudah ada di file laporan. Kalau dibuat lagi, sheet lama diganti.</div>';
+  $('pesan').innerHTML = p;
+  function ol(a, f) { return a.length ? '<ol class="daftar">' + a.map(f).join('') + '</ol>' : '<p class="kecil">Tidak ada.</p>'; }
+  $('daftar').innerHTML = '<div><b>Penambahan (' + h.penambahan.length + ')</b>' + ol(h.penambahan, function (x) { return '<li>' + aman(x) + '</li>'; }) + '</div>' +
+    '<div><b>Pengurangan (' + h.pengurangan.length + ')</b>' + ol(h.pengurangan, function (x) { return '<li>' + aman(x.nama) + (x.merah ? ' <span class="cap">masih ditagih</span>' : '') + '</li>'; }) + '</div>' +
+    '<div><b>' + aman(h.resign.judul) + '</b>' + ol(h.resign.daftar, function (x) { return '<li>' + aman(x.nama) + ' — ' + aman(x.keterangan) + '</li>'; }) + '</div>';
+  $('rinci').innerHTML = '<table><tr><th>No</th><th>Nama</th><th>Divisi</th><th>Area</th><th>Upah</th><th>Perusahaan</th><th>Karyawan</th><th>Total</th><th>Tagihan iuran</th></tr>' + h.baris.map(function (b) {
+    return '<tr class="' + (b.merah ? 'merah' : b.baru ? 'baru' : '') + '"><td>' + b.no + '</td><td>' + aman(b.nama) + '</td><td>' + aman(b.divisi) + '</td><td>' + aman(b.area) + '</td><td class="n">' + rp(b.upah) + '</td><td class="n">' + rp2(b.perusahaan) + '</td><td class="n">' + rp2(b.karyawan) + '</td><td class="n' + (b.jumlahTanggungan ? ' tang' : '') + '">' + rp2(b.total) + '</td><td class="n">' + rp(b.premi + b.premiTambahan) + '</td></tr>'; }).join('') + '</table>';
+  $('bBuat').disabled = h.galat.length > 0 || h.ditulis; $('sBuat').textContent = h.galat.length ? 'Betulkan dulu hal bertanda merah, lalu klik Cek lagi.' : '';
+}
+
+// ---------- buat & unduh ----------
+async function buat() {
+  if (!S.hasil || S.hasil.galat.length) return;
+  var q = masukan(); q.aksi = 'buat';
+  if (S.hasil.sudahAda) { if (!confirm('Sheet ' + S.hasil.namaBulan + ' PT.' + S.pt + ' sudah ada.\nGanti dengan hasil yang baru?')) return; q.timpa = true; }
+  sibuk($('bBuat'), $('sBuat'), 'Membuat laporan... (bisa sampai 1 menit)');
+  try {
+    var h = await panggil(q); S.hasil = h; tampil(h);
+    if (h.ditulis) { try { S.info = await panggil({ aksi: 'info' }); tampilRiwayat(); ketBerkas(); } catch (e) {} }
+    $('sBuat').textContent = h.ditulis ? 'Selesai. Klik "Unduh Excel laporan" untuk mengambil filenya.' : (h.pesan || '');
+  } catch (e) { $('bBuat').disabled = false; $('sBuat').textContent = e.message; }
+}
+async function unduh() {
+  if (!S.pt) return;
+  sibuk($('bUnduh'), $('sBuat'), 'Menyiapkan file Excel...');
+  try {
+    var r = await panggil({ aksi: 'unduh', pt: S.pt }), bin = atob(r.isi), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = r.nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    sibuk($('bUnduh'), $('sBuat'), ''); $('sBuat').textContent = 'File ' + r.nama + ' diunduh.';
+  } catch (e) { $('bUnduh').disabled = false; $('sBuat').textContent = e.message; }
+}
+$('bMasuk').onclick = masuk; $('pin').onkeydown = function (e) { if (e.key === 'Enter') masuk(); };
+$('bCek').onclick = cek; $('bBuat').onclick = buat; $('bUnduh').onclick = unduh;
+$('bulan').onchange = function () { ketBerkas(); $('kHasil').classList.add('sembunyi'); }; $('tahun').onchange = $('bulan').onchange;
+</script>
+</body>
+</html>
